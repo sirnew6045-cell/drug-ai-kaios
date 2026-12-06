@@ -12,12 +12,13 @@ header{background:#383838;padding:14px;text-align:center;border-bottom:2px solid
 .logo{font-size:28px}
 h2{margin:5px;font-size:19px}
 #chat{height:65vh;overflow-y:auto;padding:12px}
-.msg{padding:10px;margin:8px 0;border-radius:12px;max-width:90%;overflow-wrap:anywhere}
+.msg{padding:10px;margin:8px 0;border-radius:12px;max-width:90%;overflow-wrap:anywhere;white-space:pre-wrap}
 .bot{background:#444}
 .me{background:#176b57;margin-left:auto}
 footer{position:fixed;bottom:0;background:#333;width:100%;padding:10px;display:flex;gap:6px}
 input{min-width:0;flex:1;padding:12px;border:0;border-radius:8px;font-size:16px}
 button{background:#777;color:white;border:0;border-radius:8px;padding:10px}
+button:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -26,34 +27,83 @@ button{background:#777;color:white;border:0;border-radius:8px;padding:10px}
 <h2>Друг ИИ</h2>
 <small>Твой умный собеседник</small>
 </header>
+
 <div id="chat">
-<div class="msg bot">Привет! Я твой Друг ИИ. Рад знакомству! 😊</div>
+<div class="msg bot">Привет! Я твой Друг ИИ. Теперь мы можем общаться по-настоящему! 😊</div>
 </div>
+
 <footer>
 <input id="message" placeholder="Напиши сообщение..." />
-<button onclick="send()">➤</button>
+<button id="send" onclick="send()">➤</button>
 </footer>
+
 <script>
-function send(){
-let input=document.getElementById('message');
-let value=input.value.trim();
-if(!value)return;
-let chat=document.getElementById('chat');
-let msg=document.createElement('div');
-msg.className='msg me';
-msg.textContent=value;
-chat.appendChild(msg);
+const SERVER =
+"https://tiny-cloud-8210.sirnew6045.workers.dev";
+
+const history = [];
+
+async function send(){
+const input=document.getElementById('message');
+const button=document.getElementById('send');
+const value=input.value.trim();
+
+if(!value || button.disabled)return;
+
+const chat=document.getElementById('chat');
+
+function addMessage(text,type){
+const el=document.createElement('div');
+el.className='msg '+type;
+el.textContent=text;
+chat.appendChild(el);
+chat.scrollTop=chat.scrollHeight;
+return el;
+}
+
+addMessage(value,'me');
 input.value='';
-let answer=document.createElement('div');
-answer.className='msg bot';
-answer.textContent='Я получил твоё сообщение! Скоро мы подключим настоящий искусственный интеллект. 🤝';
-chat.appendChild(answer);
+button.disabled=true;
+
+const loading=addMessage('Друг ИИ думает...','bot');
+
+history.push({role:'user',content:value});
+
+try{
+const response=await fetch(SERVER+'/chat',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({messages:[
+{
+role:'system',
+content:'Ты Друг ИИ, дружелюбный русскоязычный собеседник. Отвечай понятно, доброжелательно и по существу.'
+},
+...history.slice(-20)
+]})
+});
+
+const data=await response.json();
+
+if(!response.ok || !data.answer){
+throw new Error(data.error || 'Ошибка соединения');
+}
+
+loading.textContent=data.answer;
+history.push({role:'assistant',content:data.answer});
+
+}catch(error){
+loading.textContent='Не удалось получить ответ: '+error.message;
+history.pop();
+}
+
+button.disabled=false;
+input.focus();
 chat.scrollTop=chat.scrollHeight;
 }
+
 document.getElementById('message').addEventListener('keydown',function(e){
 if(e.key==='Enter')send();
 });
 </script>
 </body>
 </html>
-
