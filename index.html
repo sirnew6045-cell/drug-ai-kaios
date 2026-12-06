@@ -1,1 +1,59 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Друг ИИ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#252525;color:white;font-family:Arial,sans-serif}
+header{background:#383838;padding:14px;text-align:center;border-bottom:2px solid #777}
+.logo{font-size:28px}
+h2{margin:5px;font-size:19px}
+#chat{height:65vh;overflow-y:auto;padding:12px}
+.msg{padding:10px;margin:8px 0;border-radius:12px;max-width:90%;overflow-wrap:anywhere}
+.bot{background:#444}
+.me{background:#176b57;margin-left:auto}
+footer{position:fixed;bottom:0;background:#333;width:100%;padding:10px;display:flex;gap:6px}
+input{min-width:0;flex:1;padding:12px;border:0;border-radius:8px;font-size:16px}
+button{background:#777;color:white;border:0;border-radius:8px;padding:10px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">⚙️</div>
+<h2>Друг ИИ</h2>
+<small>Твой умный собеседник</small>
+</header>
+<div id="chat">
+<div class="msg bot">Привет! Я твой Друг ИИ. Рад знакомству! 😊</div>
+</div>
+<footer>
+<input id="message" placeholder="Напиши сообщение..." />
+<button onclick="send()">➤</button>
+</footer>
+<script>
+function send(){
+let input=document.getElementById('message');
+let value=input.value.trim();
+if(!value)return;
+let chat=document.getElementById('chat');
+let msg=document.createElement('div');
+msg.className='msg me';
+msg.textContent=value;
+chat.appendChild(msg);
+input.value='';
+let answer=document.createElement('div');
+answer.className='msg bot';
+answer.textContent='Я получил твоё сообщение! Скоро мы подключим настоящий искусственный интеллект. 🤝';
+chat.appendChild(answer);
+chat.scrollTop=chat.scrollHeight;
+}
+document.getElementById('message').addEventListener('keydown',function(e){
+if(e.key==='Enter')send();
+});
+</script>
+</body>
+</html>
+
